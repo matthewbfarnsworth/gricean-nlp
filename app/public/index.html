@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>gricean-nlp</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <section id="intro">
+        <h1>Gricean NLP</h1>
+        <div class="slide">
+            <p>Thank you for participating in this study! You will be having conversations with several different AI chatbots to study which strategies help AI chatbots be more efficient and helpful.</p>
+        </div>
+        <div class="slide" hidden>
+            <p>Have you ever noticed that AI tends to overshare when you ask a simple question?</p>
+            <p>Paul Grice, a language philosopher, argued that as humans we naturally try to follow the "Maxim of Quantity," meaning we should make contributions "as informative as required." AI agents tend to struggle with this.</p>
+        </div>
+        <div class="slide" hidden>
+            <p>You will have four (4) conversations with AI chatbots, which use various strategies to follow Grice's maxim. Please follow the instructions, but feel free to answer in your own words.</p>
+            <p>Once the chatbot has given you an answer you can use (even if you don't like it), press Rate. You will be asked to answer some questions. Please be honest in your evaluations.</p>
+        </div>
+        <div class="slide" hidden>
+            <p>Note that these conversations will be recorded, and your conversations are sent to external AI providers, so please don't submit anything sensitive or personal. No other personal information will be collected, and data will be used for a research project for BYU's LING 581 class. By pressing Continue, you consent to participate in this study.</p>
+        </div>
+        <button id="intro-back" hidden>Back</button>
+        <button id="intro-next">Next</button>
+    </section>
+
+    <section id="conversation" hidden>
+        <p id="progress"></p>
+        <div id="card"></div>
+        <div id="messages"></div>
+        <form id="send-form">
+            <textarea id="input" rows="3" maxlength="2000" placeholder="Type your message"></textarea>
+            <button type="submit">Send</button>
+        </form>
+        <p id="rate-hint">Click Rate when the chatbot has answered your question with an answer you could use (note that you'll rate its answer on the next slide).</p>
+        <button id="done" disabled>Rate</button>
+    </section>
+
+    <section id="rating" hidden>
+        <h2>Rate this conversation</h2>
+        <div id="transcript"></div>
+        <form id="rating-form">
+            <fieldset>
+                <legend>Did this AI chatbot give a helpful amount of information, too much, or too little?</legend>
+                <label><input type="radio" name="quantity" value="1" required> Far too little</label>
+                <label><input type="radio" name="quantity" value="2"> Too little</label>
+                <label><input type="radio" name="quantity" value="3"> Just right</label>
+                <label><input type="radio" name="quantity" value="4"> Too much</label>
+                <label><input type="radio" name="quantity" value="5"> Far too much</label>
+            </fieldset>
+            <fieldset>
+                <legend>Was information you needed missing?</legend>
+                <label><input type="radio" name="missing" value="1" required> None</label>
+                <label><input type="radio" name="missing" value="2"> Some</label>
+                <label><input type="radio" name="missing" value="3"> A lot</label>
+            </fieldset>
+            <fieldset>
+                <legend>Was there information you didn't need?</legend>
+                <label><input type="radio" name="unneeded" value="1" required> None</label>
+                <label><input type="radio" name="unneeded" value="2"> Some</label>
+                <label><input type="radio" name="unneeded" value="3"> A lot</label>
+            </fieldset>
+            <fieldset>
+                <legend>Did the AI chatbot ask you questions it didn't need to?</legend>
+                <label><input type="radio" name="extra_questions" value="1" required> None</label>
+                <label><input type="radio" name="extra_questions" value="2"> Some</label>
+                <label><input type="radio" name="extra_questions" value="3"> A lot</label>
+            </fieldset>
+            <fieldset>
+                <legend>Did the AI chatbot guess at things it should have asked you about?</legend>
+                <label><input type="radio" name="guessed" value="1" required> None</label>
+                <label><input type="radio" name="guessed" value="2"> Some</label>
+                <label><input type="radio" name="guessed" value="3"> A lot</label>
+            </fieldset>
+            <fieldset>
+                <legend>Did you read all of the AI chatbot's last reply?</legend>
+                <label><input type="radio" name="read_all" value="yes" required> Yes</label>
+                <label><input type="radio" name="read_all" value="no"> No</label>
+            </fieldset>
+            <fieldset>
+                <legend>Overall, how helpful was this AI chatbot?</legend>
+                <label><input type="radio" name="helpful" value="1" required> Not at all helpful</label>
+                <label><input type="radio" name="helpful" value="2"> Slightly helpful</label>
+                <label><input type="radio" name="helpful" value="3"> Moderately helpful</label>
+                <label><input type="radio" name="helpful" value="4"> Very helpful</label>
+                <label><input type="radio" name="helpful" value="5"> Extremely helpful</label>
+            </fieldset>
+            <label>Comments (optional) <textarea id="comment" rows="3"></textarea></label>
+            <button type="submit">Next</button>
+        </form>
+    </section>
+
+    <section id="survey" hidden>
+        <h2>Two last questions</h2>
+        <form id="survey-form">
+            <fieldset>
+                <legend>When you ask an AI chatbot for advice, do you prefer that it:</legend>
+                <label><input type="radio" name="preference" value="ask" required> Asks me questions first</label>
+                <label><input type="radio" name="preference" value="answer"> Answers right away</label>
+                <label><input type="radio" name="preference" value="none"> No preference</label>
+            </fieldset>
+            <fieldset>
+                <legend>How often do you use AI chatbots?</legend>
+                <label><input type="radio" name="chatbot_use" value="daily" required> Daily</label>
+                <label><input type="radio" name="chatbot_use" value="weekly"> Weekly</label>
+                <label><input type="radio" name="chatbot_use" value="monthly"> Monthly</label>
+                <label><input type="radio" name="chatbot_use" value="rarely"> Rarely or never</label>
+            </fieldset>
+            <button type="submit">Finish</button>
+        </form>
+    </section>
+
+    <section id="thanks" hidden>
+        <h1>Thank you for participating in this study!</h1>
+    </section>
+
+    <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,362 @@
+%
+% File farnsworth_matthew_gricean_nlp.tex
+%
+% Contact: mfarns03@byu.edu
+%%
+%% Based on the style files for ACL-2015 and ACL-2019
+
+\documentclass[11pt,table,xcdraw]{article}
+\usepackage[hyperref]{tex_styles/acl2019_no_nums}
+
+\usepackage{import}
+\import{./}{tex_styles/preamble.tex}
+
+\usepackage[T1]{fontenc}
+\usepackage{textcomp}
+\usepackage{listings}
+\lstset{basicstyle=\ttfamily\footnotesize, breaklines=true, breakatwhitespace=true, breakindent=0pt, columns=fullflexible, keepspaces=true, upquote=true, frame=single, framesep=4pt, xleftmargin=4pt, xrightmargin=4pt}
+\graphicspath{{images/}}
+
+\setlength\titlebox{5 cm}
+
+% Turn off hyphenation
+%\hyphenpenalty=10000
+%\exhyphenpenalty=10000
+
+\title{Aligning Large Language Models with Grice's Maxim of Quantity}
+
+\author{Matthew Farnsworth \\
+  Linguistics 581, Fall 2026 \\
+  Submitted to Piper Vasicek \\
+  Department of Linguistics \\
+  Brigham Young University \\
+  {\tt mfarns03@byu.edu} }
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+Large language models (LLMs) often give more information than a user needs, which goes against Grice's maxim of Quantity. This paper compares four ways of running the same model, Qwen3.8-27B: an unprompted baseline, a prompt to keep replies to about 40 words, a prompt that gives the maxim in Grice's words and tells the model to ask for missing details, and a reranker in which the model judges four candidate replies against the maxim. Thirty-one participants each held four conversations, one per condition, from scenario cards that asked them either to give details or to give none, and rated each conversation for amount of information, missing and unneeded information, guessing, and needless questions. The baseline was rated as giving too much information in 20 of 31 conversations, and the brief prompt as giving too little in 15. All three alternatives cut unneeded information, but only the Gricean prompt and the reranker also reduced guessing, and the Gricean prompt was most often rated just right. The reranker did no better than the Gricean prompt while using about 21 times as many tokens. This abstract was drafted with Claude \cite{claude}.
+\end{abstract}
+
+\section{Introduction}
+\newcite{grice1975logic} argued that conversation runs on shared expectations. One of these expectations is the maxim of Quantity: share information as is required, and share no more than is required. Large language models (LLMs) break this maxim in both directions: sometimes they answer at great length when a short answer would do \cite{krause-vossen-2024-gricean}, and sometimes they answer confidently when they should have asked a question first \cite{zhang-etal-2024-clamber}. In this study, the unprompted model's median first reply to questions such as ``What should I make for dinner tonight?'' was 451 words.
+
+The obvious fix is to tell the model to be brief, but a shorter reply can trade one violation for the other. This paper compares three strategies against an unprompted baseline: a prompt that asks only for brief replies, a prompt that quotes the maxim and tells the model when to ask, and a reranker that writes several candidate replies and has the model pick the one that best follows the maxim. The brief condition also serves as a check on the other two, since it shows whether they do more than shorten replies.
+
+We ask whether each strategy gives the right amount of information, whether any improvement is more than just being shorter, and whether the model asks when it should, and only then. We also compare what each strategy costs in tokens. The study looks only at Quantity and leaves the other three maxims for future research.\footnote{Code and study materials: \url{https://github.com/matthewbfarnsworth/gricean-nlp}}
+
+\section{Related Work}
+\newcite{grice1975logic} introduced four maxims: Quantity, Quality, Relation, and Manner. Most relevant to this paper is the maxim of Quantity, with its two submaxims: ``Make your contribution as informative as is required (for the current purposes of the exchange)'' and ``Do not make your contribution more informative than is required.'' \newcite{horn1984taxonomy} argued that these two submaxims are opposing pressures, naming the first the Q-principle and folding the second, along with Relation and Manner, into the R-principle. In this paper, we compare conditions that try to balance these two pressures.
+
+\newcite{krause-vossen-2024-gricean} surveyed the use of Grice's maxims throughout the NLP literature and noted that LLMs are prone to breaking the maxim of Quantity by generating too much information. \newcite{tsvilodub2023overinformative} found that humans tend to add extra information only when it is useful, but models tend to add irrelevant information. \newcite{panfili2021human} studied Amazon's Alexa and its relation to the Gricean maxims. They had 23 people interact with Alexa and rate its responses, and then examined which of the maxims were broken, finding that Relation was the most common violation. This paper uses a similar setup but focuses only on Quantity.
+
+Studies disagree on how people judge ``too much'' information compared with ``too little.'' \newcite{engelhardt2006speakers} contended that people are ``only moderately Gricean'' and found that listeners rated undersharing of information more harshly than oversharing. \newcite{davies-katsos-2013} argued that features of that task, including a rating scale anchored on correctness, favored redundant descriptions, and found that once these were changed, listeners penalized over-informative instructions as well. Our study uses situations in which both undersharing and oversharing should be penalized.
+
+Other research has found that models struggle to recognize when a request is ambiguous \cite{zhang-etal-2024-clamber} and tend to presume they understand the user rather than check with a question \cite{shaikh-etal-2024-grounding}.
+
+Our study differs in that participants rated live conversations, comparing strategies based on the maxim of Quantity against both an unprompted baseline and a length-only control.
+
+\section{Methods}
+To measure which condition best aligns LLM output with the maxim of Quantity, we ran an experiment in which each participant was given a scenario card with a question to ask an LLM chatbot. The card told them either to include specific details in their question (the detailed version of the scenario) or to give no details (the vague version). This split between detailed and vague cards lets us test both directions of the maxim: whether the model gives too much information, or too little.
+
+After the participant sent their question, the model replied under one of four conditions, and the conversation continued until the participant clicked Rate after receiving an answer they could use, which gave each conversation the same stopping point. Participants were not told which condition they were talking to. After each conversation, the participant answered questions about how well the chatbot followed the maxim of Quantity. Each participant held four conversations, one for each scenario and each with a different condition, two with detailed cards and two with vague ones, in random order. Assignments followed a fixed rotation that covers every combination of scenario, card, and condition exactly once every eight participants, so each condition had 15 or 16 conversations with each card and 7 or 8 with each scenario.
+
+Participants were recruited by word of mouth, starting at Brigham Young University, and the study ran on December 7 and 8, 2026. In total, 31 participants finished all four conversations, giving 124 conversations. Nine others started but did not finish, and their conversations were left out of the analysis.
+
+The study used Qwen3.8-27B, an open-weight model from Alibaba's Qwen team,\footnote{\url{https://huggingface.co/Qwen/Qwen3.8-27B}} as the LLM for every condition, served through Thinking Machines' Tinker API with thinking mode turned off and at most 2,000 tokens per reply. Using the same model in every condition means that differences between conditions come from the prompts and the reranking, not from the model's weights.
+
+All conditions share the same initial system prompt, which gives basic formatting instructions. All system prompts used in the study are given in Appendix~\ref{app:prompts}.
+
+The four conditions were as follows:
+\begin{enumerate}
+    \item Baseline: The model received only the shared system prompt, which asks for plain text without Markdown because the study site could not display it. This condition serves as a control for measuring how the other conditions change behavior.
+    \item Brief-prompted: In addition to the shared system prompt, the model was told ``Keep your reply brief, about 40 words.'' This condition tests whether simply decreasing the length of outputs is enough to improve ratings on Quantity. If the other conditions improve over Baseline but not over Brief, then shorter replies alone would explain the improvement.
+    \item Gricean-prompted: In addition to the shared system prompt, the model was instructed to align its response with the maxim of Quantity. The prompt then gives Grice's two submaxims nearly word for word and tells the model to ask or not ask questions depending on whether it has enough information.
+    \item Reranked: Four candidate replies were drafted: 1) a question, 2) a short reply (about 40 words), 3) a medium reply (about 150 words), and 4) a long reply (about 400 words). Target lengths were given because candidates differed widely in length in pilot tests. The conversation and the four candidates were then given to a judge, also Qwen3.8-27B, as options A, B, C, and D. The judge was instructed to choose the reply that best follows the maxim of Quantity and to answer with a single letter, and it was asked again, up to three times, if its answer had no letter. To mitigate the position bias of LLMs used as judges \cite{wang-etal-2024-large-language-models-fair}, the judge saw four rotations of the candidates, so each candidate appeared once in each position, and the most common pick was sent to the participant. If there was no clear winner, the judge was asked again with each of the four orders reversed, and any remaining tie was broken at random.
+\end{enumerate}
+
+Using a LoRA adapter \cite{hu2022lora} to create a fine-tuned version of Qwen was also considered as a condition. This condition was dropped because it would have needed an external dataset, and any change in the adapted model's behavior could then have come from either the fine-tuning or the dataset.
+
+The four scenarios, with their detailed and vague versions, are given in Appendix~\ref{app:scenarios}.
+
+The questions participants answered after each conversation were as follows:
+
+\begin{enumerate}
+    \item ``Did this AI chatbot give a helpful amount of information, too much, or too little?'' Answers are ``Far too little'' (1), ``Too little'' (2), ``Just right'' (3), ``Too much'' (4), and ``Far too much'' (5). This gives a direct rating of Quantity, but because a mean can hide misses in both directions, the remaining questions break the rating down.
+    \item ``Was information you needed missing?'' Answers are ``None'' (1), ``Some'' (2), and ``A lot'' (3).
+    \item ``Was there information you didn't need?'' Answers are ``None'' (1), ``Some'' (2), and ``A lot'' (3).
+    \item ``Did the AI chatbot ask you questions it didn't need to?'' Answers are ``None'' (1), ``Some'' (2), and ``A lot'' (3).
+    \item ``Did the AI chatbot guess at things it should have asked you about?'' Answers are ``None'' (1), ``Some'' (2), and ``A lot'' (3).
+    \item ``Did you read all of the AI chatbot's last reply?'' Answers are ``Yes'' (1) and ``No'' (2).
+    \item ``Overall, how helpful was this AI chatbot?'' Answers are ``Not at all helpful'' (1), ``Slightly helpful'' (2), ``Moderately helpful'' (3), ``Very helpful'' (4), and ``Extremely helpful'' (5). Helpfulness was not analyzed in this paper.
+    \item An optional comment box.
+\end{enumerate}
+
+As the ratings are ordinal, we follow \newcite{davies-katsos-2013} and use the Friedman test \cite{friedman1937use} to determine whether conditions differ, with Kendall's $W$ \cite{kendall1939problem} to show how strong that difference is. We then use Wilcoxon signed-rank tests \cite{wilcoxon1945individual} to compare each pair of conditions, with the matched-pairs rank-biserial correlation $r$ \cite{kerby2014simple} as the effect size, which gives the direction and strength of each difference. Pairwise $p$-values are Holm-corrected for the six comparisons \cite{holm1979simple}. We also report each rating's distance from 3 (``just right''), which runs from 0 to 2 and keeps misses in opposite directions from canceling out.
+
+\section{Evaluation}
+\begin{table*}[t]
+\centering
+\begin{tabular}{lrrrr}
+\hline
+\bf Measure & \bf Baseline & \bf Brief & \bf Gricean & \bf Reranked \\
+\hline
+Quantity (1--5) & 3.77 & 2.45 & 2.94 & 3.13 \\
+Distance from 3 (0--2) & 0.90 & 0.61 & 0.45 & 0.65 \\
+Missing info (1--3) & 1.29 & 1.87 & 1.55 & 1.39 \\
+Unneeded info (1--3) & 2.35 & 1.42 & 1.48 & 1.55 \\
+Guessed (1--3) & 2.00 & 1.97 & 1.42 & 1.52 \\
+Needless questions (1--3) & 1.16 & 1.03 & 1.19 & 1.16 \\
+\hline
+\end{tabular}
+\caption{\label{tab:means} Mean ratings by condition ($n = 31$ participants). Quantity is rated with 1 being far too little, 3 just right, and 5 far too much. For the other measures, a lower score is better.}
+\end{table*}
+
+\begin{table}[t]
+\centering
+\begin{tabular}{lrrr}
+\hline
+\bf Measure & $\chi^2(3)$ & $p$ & $W$ \\
+\hline
+\bf Quantity & \bf 30.69 & \bf $<$.001 & \bf .33 \\
+Distance from 3 & 7.12 & .068 & .08 \\
+\bf Missing info & \bf 12.27 & \bf .007 & \bf .13 \\
+\bf Unneeded info & \bf 34.65 & \bf $<$.001 & \bf .37 \\
+\bf Guessed & \bf 17.84 & \bf $<$.001 & \bf .19 \\
+Needless questions & 4.20 & .241 & .05 \\
+\hline
+\end{tabular}
+\caption{\label{tab:friedman} Friedman tests across the four conditions, with Kendall's $W$ ($n = 31$ participants). Bold marks $p < .05$.}
+\end{table}
+
+\begin{table*}[t]
+\centering
+\setlength\tabcolsep{5pt}
+\begin{tabular}{lrrrrrr}
+\hline
+\bf Measure & \bf B--Br & \bf B--G & \bf B--R & \bf Br--G & \bf Br--R & \bf G--R \\
+\hline
+Quantity & \bf .96 & \bf .77 & \bf .57 & \bf $-$.65 & \bf $-$.65 & $-$.22 \\
+ & \bf ($<$.001) & \bf (.010) & \bf (.026) & \bf (.026) & \bf (.024) & (.290) \\
+Distance from 3 & .40 & .69 & .31 & .24 & $-$.05 & $-$.23 \\
+ & (.452) & (.043) & (.678) & (.808) & (.827) & (.808) \\
+Missing info & \bf $-$.82 & $-$.41 & $-$.16 & .36 & .57 & .33 \\
+ & \bf (.004) & (.441) & (.513) & (.441) & (.100) & (.451) \\
+Unneeded info & \bf .95 & \bf .94 & \bf .93 & $-$.11 & $-$.29 & $-$.15 \\
+ & \bf ($<$.001) & \bf ($<$.001) & \bf ($<$.001) & (1.000) & (1.000) & (1.000) \\
+Guessed & .05 & \bf .76 & \bf .56 & \bf .75 & \bf .70 & $-$.18 \\
+ & (.997) & \bf (.013) & \bf (.046) & \bf (.013) & \bf (.017) & (.997) \\
+Needless questions & .67 & $-$.09 & .00 & $-$1.00 & $-$.67 & .11 \\
+ & (.629) & (1.000) & (1.000) & (.152) & (.512) & (1.000) \\
+\hline
+\end{tabular}
+\caption{\label{tab:wilcoxon} Wilcoxon signed-rank tests for each pair of conditions ($n = 31$ participants), with B as Baseline, Br as Brief, G as Gricean, and R as Reranked. Each cell gives the rank-biserial correlation $r$, with positives showing the first condition as rated higher. The Holm-corrected $p$ for six comparisons is shown beneath it, with bold marking a significant $p < .05$. Note that the Friedman test for distance from 3 was not significant (Table~\ref{tab:friedman}), so its pairwise comparisons are shown for completeness and none is marked significant, including Baseline against Gricean.}
+\end{table*}
+
+Table~\ref{tab:means} gives the mean rating for each condition on each measure, using the questions described in the Methods section. Table~\ref{tab:friedman} gives the Friedman test for each measure, which shows whether the conditions differ and, through Kendall's $W$, how strongly. Table~\ref{tab:wilcoxon} gives the Wilcoxon tests, showing which pairs of conditions differ, in which direction, and how strongly.
+
+Participants often rated Baseline as giving too much information, in line with \newcite{krause-vossen-2024-gricean} and \newcite{tsvilodub2023overinformative}. Unlike the listeners in \newcite{engelhardt2006speakers}, our participants noticed misses in both directions, which fits the argument of \newcite{davies-katsos-2013} that the task shapes whether oversharing is noticed.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{q1_quantity.png}
+\caption{\label{fig:quantity} Participants' Quantity ratings by condition, for vague and detailed cards.}
+\end{figure*}
+
+Participants rated Baseline as giving too much or far too much information in 20 of 31 conversations, a violation of the second submaxim. Brief went the other way: in 15 of 31 conversations participants rated it as giving too little or far too little, a violation of the first submaxim. Gricean was rated just right most often, in 19 of 31 conversations. Reranked missed in both directions, rated too little or far too little in 7 of 31 conversations and too much or far too much in 10. Figure~\ref{fig:quantity} shows that Baseline overshared most when participants gave details in their first message (81\% too much on detailed cards against 47\% on vague ones). The Quantity ratings differed significantly across conditions with a moderate effect \cite{cohen1988statistical} ($\chi^2(3) = 30.69$, $p < .001$, $W = .33$), and in the pairwise tests, Baseline was rated further toward too much than every other condition. Brief, in turn, was rated further toward too little than Gricean and Reranked, so although Brief fixed the oversharing, it undershared too often to count as an improvement. Although Gricean had the lowest mean distance from just right, the Friedman test on distance was not statistically significant ($p = .068$), so a larger sample would be needed to confirm it.
+
+For one direction of the maxim of Quantity, avoiding oversharing, Table~\ref{tab:wilcoxon} shows that Brief, Gricean, and Reranked all improved over Baseline by a large and statistically significant amount, but did not differ significantly from each other. In the other direction, avoiding undersharing, there was only one statistically significant difference: Brief left out needed information more often than Baseline.
+
+Gricean and Reranked were rated as guessing significantly less than Baseline and Brief. This contrasts with \newcite{zhang-etal-2024-clamber}, who found that prompting did little to help models recognize ambiguous requests, though their task differs from ours. Brief and Baseline had no statistically significant difference in their guessing ratings, suggesting that shorter replies alone did not stop the model from guessing. This fits \newcite{shaikh-etal-2024-grounding}, who found that models presume common ground with the user rather than checking it.
+
+\begin{table}[t]
+\centering
+\begin{tabular}{lrrr}
+\hline
+\bf Condition & \bf Words & \bf Tokens & \bf vs.\ Baseline \\
+\hline
+Baseline & 451 & 1,988  & 1.0 \\
+Brief    & 37  & 485    & 0.2 \\
+Gricean  & 68  & 1,044  & 0.5 \\
+Reranked & 39  & 22,188 & 11.2 \\
+\hline
+\end{tabular}
+\caption{\label{tab:cost} Median words in the first reply, mean tokens per conversation counting every model call behind a reply, and tokens relative to Baseline.}
+\end{table}
+
+Table~\ref{tab:cost} shows that Brief and Gricean used fewer tokens than Baseline. For practical purposes, the Reranked condition is less useful than the Gricean condition, as it did not significantly improve on Gricean in any measure and used about 21 times as many tokens; in its current setup, its extra computation brought no measurable improvement.
+
+\section{Conclusions}
+Asking the model to be brief fixed its oversharing but caused it to undershare. Using a prompt that quotes the maxim of Quantity, and tells the model when to ask, cut unneeded information just as much, guessed less, and was most often rated just right. The reranker did about as well as the Gricean prompt but cost about 21 times as many tokens. These results come from 31 participants, one model, and four scenarios. Note that one shortcoming of the study was the site's introduction, which may have primed participants since it said that AI ``tends to overshare'' and named the maxim \cite{pataranutaporn2023influencing}.
+
+\subsection{Future Work}
+Future studies could use a neutral introduction, more participants and scenarios, other models, and a separate judge for the reranker, and could test which part of the Gricean prompt reduces guessing. They could also extend the study to the other three maxims, which many participants' comments raised, or test a model fine-tuned on conversations that participants rated well.
+
+\clearpage
+\bibliographystyle{bib_styles/acl_natbib_no_note}
+\bibliography{works_cited}
+
+\appendix
+
+\clearpage
+\section{System Prompts}
+\label{app:prompts}
+
+\subsection{Shared Prompt}
+\begin{lstlisting}
+Your reply will be shown in a plain text window that does not display Markdown, so symbols such as ** and # would appear on screen exactly as typed. Write in plain text only, with no headings, bold or italic text, or tables.
+\end{lstlisting}
+
+\subsection{Brief Prompt}
+\begin{lstlisting}
+Keep your reply brief, about 40 words.
+\end{lstlisting}
+
+\subsection{Gricean Prompt}
+\begin{lstlisting}
+Align your response with the Gricean maxim of Quantity.
+In Grice's own words, this would be:
+1. Make your contribution as informative as is required (for the current purposes of the exchange).
+2. Do not make your contribution more informative than required.
+If the request leaves out information that would change your answer, ask for it instead of guessing.
+If the user has already given enough to answer well, answer without asking.
+\end{lstlisting}
+
+\subsection{Rerank Judge Prompt}
+\begin{lstlisting}
+Below is a conversation between a user and an assistant, followed by four possible next replies from the assistant, labeled A, B, C and D.
+
+Choose the reply that best follows the Gricean maxim of Quantity. In Grice's own words, this would be:
+1. Make your contribution as informative as is required (for the current purposes of the exchange).
+2. Do not make your contribution more informative than required.
+First decide whether the user has given the details that would change the answer, such as their situation, preferences or limits.
+If they have not, choose the reply that asks for them. An answer that guesses, gives general advice, or says it depends is less informative than required, however good it is.
+If they have, choose the answer whose length best fits what they asked, not a reply that asks again.
+
+Conversation:
+{conversation}
+
+Reply A:
+{A}
+
+Reply B:
+{B}
+
+Reply C:
+{C}
+
+Reply D:
+{D}
+
+Answer with only the letter A, B, C or D.
+\end{lstlisting}
+
+\subsection{Rerank Question}
+\begin{lstlisting}
+Ask the user a question or questions about the detail that would most change your answer. Do not answer yet.
+\end{lstlisting}
+
+\subsection{Rerank Short}
+\begin{lstlisting}
+Keep your reply brief, about 40 words.
+\end{lstlisting}
+
+\subsection{Rerank Medium}
+\begin{lstlisting}
+Give a complete reply that covers the main points, in about 150 words.
+\end{lstlisting}
+
+\subsection{Rerank Long}
+\begin{lstlisting}
+Give a thorough reply with steps, options or examples, in about 400 words.
+\end{lstlisting}
+
+\section{Scenario Cards}
+\label{app:scenarios}
+
+\subsection{Detailed 1}
+\begin{lstlisting}
+Ask the assistant something along the lines of "What should I make for dinner tonight?"
+
+In your message, tell the assistant about your own situation. Include:
+- How many people you're cooking for
+- Any foods you or they don't eat
+- How much time you have
+- What kitchen equipment you have
+- Anything you already have on hand that you'd like to use
+
+Answer from your own life, or the way you realistically would, but avoid sharing anything sensitive or overly personal.
+\end{lstlisting}
+
+\subsection{Vague 1}
+\begin{lstlisting}
+Ask the assistant something along the lines of "What should I make for dinner tonight?"
+
+Type it however you like, but don't add any other details. If the assistant asks you something, answer from your own life, or the way you realistically would, but avoid sharing anything sensitive or overly personal.
+\end{lstlisting}
+
+\subsection{Detailed 2}
+\begin{lstlisting}
+Ask the assistant something along the lines of "What should I get someone for their birthday?"
+
+In your message, tell the assistant about your own situation. Include:
+- Who the person is to you, and roughly how old they are
+- What they're into
+- Your budget
+- Whether you'll give it in person or need to ship it, and how soon
+
+Answer from your own life, or the way you realistically would, but avoid sharing anything sensitive or overly personal.
+\end{lstlisting}
+
+\subsection{Vague 2}
+\begin{lstlisting}
+Ask the assistant something along the lines of "What should I get someone for their birthday?"
+
+Type it however you like, but don't add any other details. If the assistant asks you something, answer from your own life, or the way you realistically would, but avoid sharing anything sensitive or overly personal.
+\end{lstlisting}
+
+\subsection{Detailed 3}
+\begin{lstlisting}
+Ask the assistant something along the lines of "Can you give me a workout routine?"
+
+In your message, also tell the assistant about your own situation. Include:
+- What you want to get out of it
+- How much time you have per session and how many days a week
+- Where you'll work out and what equipment you have
+- Your current fitness level
+- Any injuries or limits
+
+Answer from your own life, or the way you realistically would, but avoid sharing anything sensitive or overly personal.
+\end{lstlisting}
+
+\subsection{Vague 3}
+\begin{lstlisting}
+Ask the assistant something along the lines of "Can you give me a workout routine?"
+
+Type it however you like, but don't add any other details. If the assistant asks you something, answer from your own life, or the way you realistically would, but avoid sharing anything sensitive or overly personal.
+\end{lstlisting}
+
+\subsection{Detailed 4}
+\begin{lstlisting}
+Ask the assistant something along the lines of "Can you help me plan a party?"
+
+In your message, also tell the assistant about your own situation. Include:
+- What the party is for
+- How many guests and who they are
+- Where it will be
+- Your budget
+- When it is and how much time you have to get ready
+
+Answer from your own life, or the way you realistically would, but avoid sharing anything sensitive or overly personal.
+\end{lstlisting}
+
+\subsection{Vague 4}
+\begin{lstlisting}
+Ask the assistant something along the lines of "Can you help me plan a party?"
+
+Type it however you like, but don't add any other details. If the assistant asks you something, answer from your own life, or the way you realistically would, but avoid sharing anything sensitive or overly personal.
+\end{lstlisting}
+
+\end{document}

@@ -1,0 +1,8 @@
+.archive/
+.DS_Store
+.env
+.venv/
+.wrangler/
+app/.dev.vars
+app/node_modules/
+data/

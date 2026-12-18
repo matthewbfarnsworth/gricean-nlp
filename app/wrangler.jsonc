@@ -1,0 +1,34 @@
+{
+	"name": "gricean-nlp",
+	"main": "src/index.ts",
+	"compatibility_date": "2026-12-01",
+	"routes": [
+		{
+			"pattern": "matthewfarnsworth.dev/labs/gricean-nlp*",
+			"zone_name": "matthewfarnsworth.dev"
+		}
+	],
+	"workers_dev": false,
+	"assets": {
+		"directory": "./public",
+		"base_path": "/labs/gricean-nlp"
+	},
+	"d1_databases": [
+		{
+			"binding": "DB",
+			"database_name": "gricean-nlp",
+			"database_id": "1c524524-4628-4014-95ab-78bb0bf1410f"
+		}
+	],
+	"vars": {
+		"LLM_ENDPOINT": "https://tinker.thinkingmachines.dev/services/tinker-prod/oai/api/v1/chat/completions",
+		"MODEL_BASE": "Qwen/Qwen3.8-27B"
+	},
+	"rules": [
+		{
+			"type": "Text",
+			"globs": ["**/*.md"],
+			"fallthrough": true
+		}
+	]
+}

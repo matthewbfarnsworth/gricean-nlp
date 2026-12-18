@@ -1,0 +1,1 @@
+Your reply will be shown in a plain text window that does not display Markdown, so symbols such as ** and # would appear on screen exactly as typed. Write in plain text only, with no headings, bold or italic text, or tables.

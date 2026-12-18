@@ -1,0 +1,15 @@
+{
+  "name": "gricean-nlp",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Study site comparing ways to help a language model follow Grice's maxim of Quantity",
+  "license": "MIT",
+  "devDependencies": {
+    "typescript": "^7.0.2",
+    "wrangler": "^4.171.0"
+  },
+  "allowScripts": {
+    "esbuild@0.28.2": true,
+    "workerd@1.20261201.1": true
+  }
+}
